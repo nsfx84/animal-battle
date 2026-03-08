@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Animal Battle - Survivors</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;touch-action:none}
+body{font-family:'Quicksand',sans-serif;background:#1a0a2e;color:#fff;user-select:none}
+.scr{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;align-items:center;z-index:1}
+.scr.on{display:flex}
+
+#title{justify-content:center;gap:20px;background:radial-gradient(ellipse at center,#2d1054,#1a0a2e 60%)}
+.gt{font-family:'Cinzel',serif;font-size:clamp(2.5rem,8vw,4.5rem);font-weight:900;text-align:center;background:linear-gradient(135deg,#FFD700,#ff8c00,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px rgba(255,215,0,.5))}
+.gs{font-size:clamp(.85rem,2.5vw,1.1rem);color:#c9a0ff;text-align:center;letter-spacing:2px}
+
+#sel{justify-content:flex-start;padding:20px;overflow-y:auto;background:radial-gradient(ellipse at center,#1a1040,#0f0825 70%)}
+.stit{font-family:'Cinzel',serif;font-size:clamp(1.1rem,3vw,1.8rem);color:#FFD700;margin:12px 0 6px;text-align:center}
+.ssub{color:#a080cc;margin-bottom:10px;text-align:center;font-size:.85rem}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;max-width:650px;width:100%;margin-bottom:15px}
+.cc{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;transition:all .3s}
+.cc:hover{transform:translateY(-3px);border-color:var(--cb,#FFD700)}
+.cc.on{border-color:#FFD700;background:rgba(255,215,0,.1);box-shadow:0 0 20px rgba(255,215,0,.3)}
+.ce{font-size:2.5rem;display:block;margin-bottom:3px}
+.cn{font-family:'Cinzel',serif;font-weight:700;font-size:.8rem}
+.ct{font-size:.6rem;color:#a080cc;margin-top:2px}
+.cst{font-size:.58rem;color:#ccc;margin-top:3px}.cst b{color:#FFD700}
+.btn{font-family:'Cinzel',serif;font-weight:700;padding:14px 40px;font-size:1.1rem;border:2px solid #FFD700;background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(255,140,0,.15));color:#FFD700;border-radius:12px;cursor:pointer;transition:all .3s;text-transform:uppercase;letter-spacing:2px}
+.btn:hover{background:linear-gradient(135deg,rgba(255,215,0,.35),rgba(255,140,0,.35));transform:scale(1.05);box-shadow:0 0 25px rgba(255,215,0,.4)}
+.btn-s{padding:10px 20px;font-size:.8rem}
+
+/* GAME */
+#gameScr{position:absolute;top:0;left:0;width:100%;height:100%}
+#game{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;outline:none}
+.gbg{position:absolute;width:100%;height:100%;z-index:0}
+.gbg .sky{position:absolute;width:100%;height:100%}
+.gbg.jungle .sky{background:linear-gradient(180deg,#5ba3d9 0%,#8ec5e8 30%,#d4ecd4 60%,#2d5a1e 85%,#1a3d12 100%)}
+.gbg.ocean .sky{background:linear-gradient(180deg,#4a7fb5 0%,#88c4e0 40%,#3a7ab8 65%,#1a4a7a 85%)}
+.gbg.volcano .sky{background:linear-gradient(180deg,#d4613a 0%,#cc6644 40%,#8b3a1a 65%,#4a1a0a 85%)}
+.gbg.ice .sky{background:linear-gradient(180deg,#a8c8e8 0%,#e0eef8 40%,#d0e8f0 65%,#a0c8d8 85%)}
+body.night .gbg.jungle .sky{background:linear-gradient(180deg,#0a1a2e 0%,#1a2a3e 30%,#0d2a12 70%,#081a0a 100%)}
+body.night .gbg.ocean .sky{background:linear-gradient(180deg,#0a0f2e 0%,#0a2a4a 50%,#081a3a 80%)}
+body.night .gbg.volcano .sky{background:linear-gradient(180deg,#1a0a0a 0%,#4a1a0a 50%,#1a0505 100%)}
+body.night .gbg.ice .sky{background:linear-gradient(180deg,#0a1a2a 0%,#1a3040 50%,#0a1520 100%)}
+.gsp{position:absolute;opacity:0;animation:gfl ease-in-out infinite}
+@keyframes gfl{0%{opacity:0;transform:translateY(10px)}20%{opacity:.6}60%{opacity:.4;transform:translateY(-20px)}100%{opacity:0;transform:translateY(-30px)}}
+.gff{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffee88;box-shadow:0 0 8px #ffee88;opacity:0;animation:gffy ease-in-out infinite}
+body:not(.night) .gff{display:none}
+@keyframes gffy{0%{opacity:0}25%{opacity:.8}50%{opacity:.3;transform:translate(15px,-10px)}75%{opacity:.6}100%{opacity:0;transform:translate(-10px,-25px)}}
+
+/* HUD */
+.hud{position:absolute;top:0;left:0;width:100%;padding:6px 10px;z-index:20;display:flex;justify-content:space-between;pointer-events:none}
+.hud-l,.hud-r{display:flex;flex-direction:column;gap:3px}
+.hud-r{align-items:flex-end}
+.hbar{width:140px;height:14px;background:rgba(0,0,0,.5);border-radius:7px;border:1px solid rgba(255,255,255,.2);overflow:hidden}
+.hfill{height:100%;border-radius:6px;transition:width .2s}
+.hfill.hp{background:linear-gradient(90deg,#ff4444,#ff7744)}
+.hfill.xp{background:linear-gradient(90deg,#44aaff,#88ddff)}
+.htxt{font-family:'Cinzel',serif;font-size:.7rem;color:#fff;text-shadow:1px 1px 2px #000}
+.htxt.big{font-size:.9rem;color:#FFD700}
+.htxt.kills{color:#ff8844}
+.htxt.time{font-size:1rem}
+
+/* Game entities */
+.ent{position:absolute;pointer-events:none;z-index:10}
+.pl{font-size:2.5rem;filter:drop-shadow(0 0 10px rgba(255,255,255,.5));z-index:12}
+.en{font-size:1.8rem;filter:drop-shadow(0 0 5px rgba(255,0,0,.4));z-index:5}
+.en.boss{font-size:3.5rem}
+.en.flash{filter:brightness(3)}
+.pj{font-size:1.1rem;z-index:8}
+.gm{z-index:6;animation:gmb .8s ease-in-out infinite}
+@keyframes gmb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.fdmg{font-family:'Cinzel',serif;font-weight:900;font-size:1.1rem;color:#ff4444;text-shadow:1px 1px 2px #000;z-index:30;animation:fdu .7s ease-out forwards}
+.fdmg.cr{font-size:1.6rem;color:#FFD700}.fdmg.hl{color:#44ff77}
+@keyframes fdu{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-45px)}}
+.trail{font-size:1.4rem;opacity:.25;z-index:9;animation:trl .35s forwards}
+@keyframes trl{to{opacity:0;transform:scale(.2)}}
+
+/* D-Pad */
+.dpad{position:absolute;bottom:12px;left:12px;z-index:30;display:grid;grid-template-areas:"_ u _" "l _ r" "_ d _";grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}
+.dp{background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.35);border-radius:14px;font-size:1.4rem;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8);cursor:pointer}
+.dp.act{background:rgba(255,215,0,.45);border-color:#FFD700;color:#FFD700}
+#dU{grid-area:u}#dL{grid-area:l}#dR{grid-area:r}#dD{grid-area:d}
+
+/* Move target indicator */
+.move-target{position:absolute;z-index:15;pointer-events:none;width:24px;height:24px;border:2px solid rgba(255,215,0,.5);border-radius:50%;animation:mt .6s ease-out forwards}
+@keyframes mt{0%{opacity:.8;transform:translate(-50%,-50%) scale(1.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(.3)}}
+
+/* Level up */
+#lu{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:15px}
+#lu.on{display:flex}
+.lut{font-family:'Cinzel',serif;font-size:1.8rem;color:#FFD700}
+.luc{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lucd{background:rgba(40,20,80,.9);border:2px solid #FFD700;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .3s;width:130px}
+.lucd:hover{transform:translateY(-6px);box-shadow:0 0 25px rgba(255,215,0,.4)}
+.lucd .li{font-size:2.2rem;margin-bottom:6px}
+.lucd .ln{font-family:'Cinzel',serif;font-size:.8rem;color:#FFD700;margin-bottom:3px}
+.lucd .ld{font-size:.65rem;color:#c9a0ff}
+
+/* Game over */
+#go{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+#go.on{display:flex}
+.got{font-family:'Cinzel',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:900}
+.got.w{background:linear-gradient(135deg,#FFD700,#ff8c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.got.l{color:#ff4444;text-shadow:0 0 20px rgba(255,0,0,.5)}
+.gos{color:#a080cc;font-size:.85rem;line-height:1.7}
+.btng{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body class="night">
+
+<div class="scr on" id="title">
+  <div class="gt">Animal<br>Battle</div>
+  <div class="gs">⚔ Survivors Mode ⚔</div>
+  <div class="gs" style="font-size:.75rem;color:#ff8844">Survive the waves! Move by clicking/tapping!</div>
+  <button class="btn" style="margin-top:15px" onclick="goScr('sel')">⚔ START ⚔</button>
+</div>
+
+<div class="scr" id="sel">
+  <div class="stit">⚔ Choose Your Fighter ⚔</div>
+  <div class="ssub">Each has unique auto-attacks!</div>
+  <div class="cgrid" id="pg"></div>
+  <div class="stit">🌍 Choose The Arena 🌍</div>
+  <div class="cgrid" id="wg"></div>
+  <button class="btn" id="fb" style="opacity:.4;pointer-events:none;margin:12px 0 25px" onclick="startGame()">⚔ FIGHT! ⚔</button>
+</div>
+
+<div class="scr" id="gameScr">
+  <div id="game" tabindex="0">
+    <div class="gbg" id="gbg"></div>
+    <div class="hud">
+      <div class="hud-l">
+        <div class="htxt big" id="hLv">Lv. 1</div>
+        <div class="htxt">HP</div>
+        <div class="hbar"><div class="hfill hp" id="hHp" style="width:100%"></div></div>
+        <div class="htxt">XP</div>
+        <div class="hbar" style="width:110px;height:8px"><div class="hfill xp" id="hXp" style="width:0%"></div></div>
+      </div>
+      <div class="hud-r">
+        <div class="htxt time" id="hTm">0:00</div>
+        <div class="htxt kills" id="hKl">☠ 0</div>
+      </div>
+    </div>
+    <!-- D-Pad -->
+    <div class="dpad">
+      <div class="dp" id="dU">⬆️</div>
+      <div class="dp" id="dL">⬅️</div>
+      <div class="dp" id="dR">➡️</div>
+      <div class="dp" id="dD">⬇️</div>
+    </div>
+  </div>
+  <div id="lu"><div class="lut">⬆ LEVEL UP! ⬆</div><div class="luc" id="luC"></div></div>
+  <div id="go">
+    <div style="font-size:4rem" id="goE">💀</div>
+    <div class="got" id="goT">GAME OVER</div>
+    <div class="gos" id="goS"></div>
+    <div class="btng">
+      <button class="btn btn-s" onclick="startGame()">⚔ Retry</button>
+      <button class="btn btn-s" onclick="goScr('sel')">🔄 New</button>
+      <button class="btn btn-s" onclick="goScr('title')">🏠 Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CH=[
+{id:'dragon',n:'Dragon',e:'🐉',t:'Fire',hp:100,spd:3.5,atk:'Fireball',ae:'🔥',ad:12,as:800,ar:200,c:'#ff4400'},
+{id:'phoenix',n:'Phoenix',e:'🔥',t:'Fire',hp:80,spd:4.5,atk:'Flame Ring',ae:'💫',ad:8,as:500,ar:120,c:'#ff6600'},
+{id:'unicorn',n:'Unicorn',e:'🦄',t:'Magic',hp:90,spd:4,atk:'Rainbow',ae:'🌈',ad:10,as:700,ar:180,c:'#ff55ff'},
+{id:'griffin',n:'Griffin',e:'🦅',t:'Wind',hp:95,spd:5,atk:'Wind Slash',ae:'💨',ad:11,as:650,ar:160,c:'#88aaff'},
+{id:'kraken',n:'Kraken',e:'🐙',t:'Water',hp:130,spd:2.8,atk:'Ink Shot',ae:'🫧',ad:14,as:900,ar:220,c:'#0088cc'},
+{id:'icewolf',n:'Ice Wolf',e:'🐺',t:'Ice',hp:90,spd:4.8,atk:'Ice Fang',ae:'❄️',ad:9,as:450,ar:100,c:'#00ccff'},
+{id:'serpent',n:'Serpent',e:'🐍',t:'Dark',hp:75,spd:5.2,atk:'Venom',ae:'☠️',ad:13,as:750,ar:190,c:'#8800aa'},
+{id:'golem',n:'Golem',e:'🗿',t:'Earth',hp:160,spd:2.2,atk:'Rock Throw',ae:'🪨',ad:18,as:1200,ar:250,c:'#886633'}
+];
+const WR=[
+{id:'jungle',n:'Jungle',e:'🌴',en:['🐒','🦎','🕷️','🐗','🦂'],boss:'🦍'},
+{id:'ocean',n:'Ocean',e:'🌊',en:['🦈','🐡','🦑','🦀','🐊'],boss:'🐋'},
+{id:'volcano',n:'Volcano',e:'🌋',en:['🦇','🐲','👹','👺','🔥'],boss:'👿'},
+{id:'ice',n:'Tundra',e:'❄️',en:['🐧','🦭','🐻‍❄️','🥶','👻'],boss:'🐉'}
+];
+const UPG=[
+{id:'dmg',n:'Power Up',e:'⚔️',d:'+25% Damage'},
+{id:'spd',n:'Quick Fire',e:'⚡',d:'+20% Fire Rate'},
+{id:'hp',n:'Tough Skin',e:'❤️',d:'+30 Max HP'},
+{id:'area',n:'Wide Shot',e:'💫',d:'+25% Range'},
+{id:'proj',n:'Multi Shot',e:'🎯',d:'+1 Projectile'},
+{id:'move',n:'Swift',e:'👟',d:'+15% Speed'},
+{id:'regen',n:'Life Drain',e:'💚',d:'Heal on Kill'},
+{id:'magnet',n:'Magnet',e:'🧲',d:'+Pickup Range'}
+];
+
+let sP=null,sW=null,GW,GH;
+let px,py,pc,wd;
+let pHp,pMHp,pLv,pXp,pXpN,pSpd;
+let kills,timer,gameOn,paused;
+let aDmgM=1,aSpdM=1,aRngM=1,pCnt=1,spdM=1,regenK=0,magM=1;
+let ents=[],wave,spawnRate,eHpBase,eDmgBase,eSpdBase,bossOut;
+let atkTm,spTm,gmTm,af;
+// Movement
+let moveX=0,moveY=0;
+let keysDown={};
+let dpadState={u:0,d:0,l:0,r:0};
+let clickTarget=null;
+
+function goScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');if(id==='sel')buildSel()}
+
+function buildSel(){
+const pg=$('pg');pg.innerHTML='';
+CH.forEach(c=>{const d=document.createElement('div');d.className='cc'+(sP===c.id?' on':'');d.style.setProperty('--cb',c.c);
+d.innerHTML=`<span class="ce">${c.e}</span><div class="cn">${c.n}</div><div class="ct">${c.t}</div><div class="cst">❤️<b>${c.hp}</b> 💨<b>${c.spd}</b> ⚔️<b>${c.ad}</b></div><div class="cst">${c.ae} ${c.atk}</div>`;
+d.onclick=()=>{sP=c.id;buildSel()};pg.appendChild(d)});
+const wg=$('wg');wg.innerHTML='';
+WR.forEach(w=>{const d=document.createElement('div');d.className='cc'+(sW===w.id?' on':'');
+d.innerHTML=`<span class="ce">${w.e}</span><div class="cn">${w.n}</div><div class="cst">${w.en.join('')}</div><div class="cst" style="color:#ff6666">Boss: ${w.boss}</div>`;
+d.onclick=()=>{sW=w.id;buildSel()};wg.appendChild(d)});
+$('fb').style.opacity=sP&&sW?'1':'.4';$('fb').style.pointerEvents=sP&&sW?'auto':'none'}
+
+// ═══ CREATE/REMOVE ENTITIES ═══
+function mkEnt(cls,emoji,x,y,data){
+const el=document.createElement('div');el.className='ent '+cls;el.textContent=emoji;
+el.style.left=x+'px';el.style.top=y+'px';$('game').appendChild(el);
+const e={el,x,y,...data};ents.push(e);return e}
+function rmEnt(e){if(e.el&&e.el.parentNode)e.el.parentNode.removeChild(e.el);const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)}
+
+// ═══ START ═══
+function startGame(){
+pc=CH.find(c=>c.id===sP);wd=WR.find(w=>w.id===sW);
+
+// Show game screen FIRST so we can measure dimensions
+goScr('gameScr');
+
+const g=$('game');GW=g.offsetWidth;GH=g.offsetHeight;
+// Clear
+ents.forEach(e=>{if(e.el&&e.el.parentNode)e.el.parentNode.removeChild(e.el)});
+ents=[];g.querySelectorAll('.ent,.fdmg,.trail,.move-target').forEach(e=>e.remove());
+$('lu').classList.remove('on');$('go').classList.remove('on');
+
+px=GW/2;py=GH/2;
+pMHp=pc.hp;pHp=pMHp;pLv=1;pXp=0;pXpN=10;pSpd=pc.spd;
+kills=0;timer=0;gameOn=true;paused=false;
+aDmgM=1;aSpdM=1;aRngM=1;pCnt=1;spdM=1;regenK=0;magM=1;
+wave=1;spawnRate=1500;eHpBase=15;eDmgBase=5;eSpdBase=1;bossOut=false;
+clickTarget=null;moveX=0;moveY=0;
+
+// Player entity
+mkEnt('pl',pc.e,px-18,py-18,{type:'player'});
+
+// Build BG
+const bg=$('gbg');bg.innerHTML='';bg.className='gbg '+wd.id;bg.innerHTML='<div class="sky"></div>';
+const sp=wd.id==='jungle'?['🌿','🍃','🌺','🦋','🍄']:wd.id==='ocean'?['🫧','💧','🐚','🌊']:wd.id==='volcano'?['🔥','✨','☄️']:['❄️','✨','💎'];
+for(let i=0;i<12;i++){const s=document.createElement('div');s.className='ent gsp';s.textContent=sp[i%sp.length];
+s.style.cssText=`left:${Math.random()*90}%;top:${Math.random()*90}%;font-size:${Math.random()+.8}rem;animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*6}s`;$('game').appendChild(s)}
+for(let i=0;i<15;i++){const f=document.createElement('div');f.className='gff';
+f.style.cssText=`left:${Math.random()*90}%;top:${Math.random()*90}%;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*5}s`;bg.appendChild(f)}
+
+updateHUD();
+setTimeout(()=>$('game').focus(),50);
+
+clearInterval(atkTm);clearInterval(spTm);clearInterval(gmTm);if(af)cancelAnimationFrame(af);
+atkTm=setInterval(()=>{if(gameOn&&!paused)fire()},Math.floor(pc.as/aSpdM));
+spTm=setInterval(()=>{if(gameOn&&!paused)spawn()},spawnRate);
+gmTm=setInterval(()=>{if(!gameOn||paused)return;timer++;updateHUD();
+if(timer%30===0)escalate();
+if(timer===120&&!bossOut){spawnBoss();bossOut=true}
+if(timer>=180)endGame(true)},1000);
+af=requestAnimationFrame(loop)}
+
+// ═══ GAME LOOP ═══
+function loop(){
+if(!gameOn){return}
+af=requestAnimationFrame(loop);
+if(paused)return;
+doMove();doEnemies();doProjs();doCollide();doGems();doRender()}
+
+function doMove(){
+let dx=0,dy=0;
+// Keyboard
+if(keysDown['ArrowLeft']||keysDown['a']||keysDown['A'])dx-=1;
+if(keysDown['ArrowRight']||keysDown['d']||keysDown['D'])dx+=1;
+if(keysDown['ArrowUp']||keysDown['w']||keysDown['W'])dy-=1;
+if(keysDown['ArrowDown']||keysDown['s']||keysDown['S'])dy+=1;
+// D-pad
+if(dpadState.l)dx-=1;if(dpadState.r)dx+=1;if(dpadState.u)dy-=1;if(dpadState.d)dy+=1;
+// Click/tap target
+if(clickTarget){
+  const tdx=clickTarget.x-px,tdy=clickTarget.y-py;
+  const dist=Math.sqrt(tdx*tdx+tdy*tdy);
+  if(dist>8){dx+=tdx/dist;dy+=tdy/dist}else{clickTarget=null}
+}
+if(dx===0&&dy===0)return;
+const mag=Math.sqrt(dx*dx+dy*dy)||1;
+px+=dx/mag*pSpd*spdM;py+=dy/mag*pSpd*spdM;
+px=Math.max(20,Math.min(GW-20,px));py=Math.max(40,Math.min(GH-20,py));
+// Trail
+if(Math.random()<.3){const t=document.createElement('div');t.className='ent trail';t.textContent=pc.e;t.style.left=(px-10)+'px';t.style.top=(py-10)+'px';$('game').appendChild(t);setTimeout(()=>t.remove(),350)}}
+
+function fire(){
+const enemies=ents.filter(e=>e.type==='enemy');if(!enemies.length)return;
+enemies.sort((a,b)=>Math.hypot(a.x-px,a.y-py)-Math.hypot(b.x-px,b.y-py));
+for(let i=0;i<Math.min(pCnt,enemies.length);i++){
+const e=enemies[i];const ang=Math.atan2(e.y-py,e.x-px);
+mkEnt('pj',pc.ae,px-6,py-6,{type:'proj',vx:Math.cos(ang)*7,vy:Math.sin(ang)*7,dmg:Math.floor(pc.ad*aDmgM),range:pc.ar*aRngM,dist:0})}}
+
+function spawn(){
+const side=Math.random()*4|0;let x,y;
+if(side===0){x=Math.random()*GW;y=-30}else if(side===1){x=GW+30;y=Math.random()*GH}
+else if(side===2){x=Math.random()*GW;y=GH+30}else{x=-30;y=Math.random()*GH}
+mkEnt('en',wd.en[Math.random()*wd.en.length|0],x,y,{type:'enemy',hp:eHpBase+Math.random()*wave*3|0,dmg:eDmgBase+(wave*.5|0),spd:eSpdBase+Math.random()*.5,hcd:0})}
+
+function spawnBoss(){
+mkEnt('en boss',wd.boss,GW/2,-60,{type:'enemy',hp:200+wave*30,dmg:15+wave*2,spd:.8,hcd:0,boss:true})}
+
+function doEnemies(){ents.filter(e=>e.type==='enemy').forEach(e=>{
+const ang=Math.atan2(py-e.y,px-e.x);e.x+=Math.cos(ang)*e.spd;e.y+=Math.sin(ang)*e.spd;if(e.hcd>0)e.hcd--})}
+
+function doProjs(){ents.filter(e=>e.type==='proj').forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.dist+=Math.hypot(p.vx,p.vy);if(p.dist>p.range)rmEnt(p)})}
+
+function doCollide(){
+const projs=ents.filter(e=>e.type==='proj');
+const enemies=ents.filter(e=>e.type==='enemy');
+projs.forEach(p=>{for(let i=0;i<enemies.length;i++){const e=enemies[i];
+const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<(e.boss?40:25)){
+const cr=Math.random()<.15;const dmg=cr?p.dmg*2:p.dmg;e.hp-=dmg;
+showDmg(e.x,e.y,dmg,cr);e.el.classList.add('flash');setTimeout(()=>e.el.classList.remove('flash'),80);
+rmEnt(p);if(e.hp<=0){kills++;pXp+=e.boss?20:2;spawnGem(e.x,e.y,e.boss?5:1);if(regenK)pHp=Math.min(pMHp,pHp+regenK);rmEnt(e);enemies.splice(i,1);if(pXp>=pXpN)levelUp();updateHUD()}break}}});
+enemies.forEach(e=>{const d=Math.hypot(e.x-px,e.y-py);
+if(d<(e.boss?45:28)&&e.hcd<=0){pHp-=e.dmg;e.hcd=30;showDmg(px,py,e.dmg,false);updateHUD();if(pHp<=0)endGame(false)}})}
+
+function spawnGem(x,y,v){mkEnt('gm',v>=5?'💎':'🔹',x+(Math.random()-.5)*30,y+(Math.random()-.5)*30,{type:'gem',val:v})}
+function doGems(){const rng=50*magM;ents.filter(e=>e.type==='gem').forEach(g=>{
+const d=Math.hypot(g.x-px,g.y-py);
+if(d<rng){pXp+=g.val;rmEnt(g);if(pXp>=pXpN)levelUp();updateHUD()}
+else if(d<rng*2.5){g.x+=(px-g.x)*.06;g.y+=(py-g.y)*.06}})}
+
+function showDmg(x,y,amt,cr){const d=document.createElement('div');d.className='ent fdmg'+(cr?' cr':'');d.textContent='-'+amt;d.style.left=x+'px';d.style.top=y+'px';$('game').appendChild(d);setTimeout(()=>d.remove(),700)}
+
+function doRender(){ents.forEach(e=>{e.el.style.left=(e.x-(e.boss?25:e.type==='player'?18:12))+'px';e.el.style.top=(e.y-(e.boss?25:e.type==='player'?18:12))+'px'});
+// Update player entity position
+const pl=ents.find(e=>e.type==='player');if(pl){pl.x=px;pl.y=py}}
+
+function updateHUD(){$('hLv').textContent='Lv. '+pLv;$('hHp').style.width=Math.max(0,pHp/pMHp*100)+'%';$('hXp').style.width=Math.min(100,pXp/pXpN*100)+'%';const m=timer/60|0,s=timer%60;$('hTm').textContent=m+':'+s.toString().padStart(2,'0');$('hKl').textContent='☠ '+kills}
+
+function escalate(){wave++;spawnRate=Math.max(400,spawnRate-50);eHpBase+=3;eDmgBase+=1;eSpdBase+=.1;clearInterval(spTm);spTm=setInterval(()=>{if(gameOn&&!paused)spawn()},spawnRate);for(let i=0;i<Math.min(wave,5);i++)setTimeout(spawn,i*200)}
+
+function levelUp(){pLv++;pXp-=pXpN;pXpN=Math.floor(pXpN*1.5);paused=true;
+const c=$('luC');c.innerHTML='';[...UPG].sort(()=>Math.random()-.5).slice(0,3).forEach(u=>{
+const d=document.createElement('div');d.className='lucd';
+d.innerHTML=`<div class="li">${u.e}</div><div class="ln">${u.n}</div><div class="ld">${u.d}</div>`;
+d.onclick=()=>{
+if(u.id==='dmg')aDmgM+=.25;else if(u.id==='spd'){aSpdM+=.2;clearInterval(atkTm);atkTm=setInterval(()=>{if(gameOn&&!paused)fire()},Math.floor(pc.as/aSpdM))}
+else if(u.id==='hp'){pMHp+=30;pHp=Math.min(pMHp,pHp+30)}else if(u.id==='area')aRngM+=.25;
+else if(u.id==='proj')pCnt++;else if(u.id==='move')spdM+=.15;
+else if(u.id==='regen')regenK++;else if(u.id==='magnet')magM+=.5;
+$('lu').classList.remove('on');paused=false;updateHUD()};c.appendChild(d)});
+$('lu').classList.add('on')}
+
+function endGame(win){gameOn=false;clearInterval(atkTm);clearInterval(spTm);clearInterval(gmTm);
+const m=timer/60|0,s=timer%60;
+$('goE').textContent=win?'🏆':'💀';$('goT').textContent=win?'SURVIVED!':'DEFEATED...';$('goT').className='got '+(win?'w':'l');
+$('goS').innerHTML=`${pc.e} ${pc.n} in ${wd.e} ${wd.n}<br>Level: <b>${pLv}</b> | Kills: <b>${kills}</b><br>Time: <b>${m}:${s.toString().padStart(2,'0')}</b>`;
+$('go').classList.add('on')}
+
+// ═══ INPUT: KEYBOARD ═══
+window.addEventListener('keydown',e=>{keysDown[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});
+window.addEventListener('keyup',e=>{keysDown[e.key]=false});
+
+// ═══ INPUT: CLICK/TAP TO MOVE ═══
+$('game').addEventListener('mousedown',e=>{
+  if(!gameOn||paused)return;
+  const r=$('game').getBoundingClientRect();
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  // Ignore if clicking D-pad area
+  if(x<185&&y>GH-185)return;
+  clickTarget={x,y};
+  // Show target indicator
+  const ind=document.createElement('div');ind.className='ent move-target';ind.style.left=x+'px';ind.style.top=y+'px';$('game').appendChild(ind);setTimeout(()=>ind.remove(),600)});
+$('game').addEventListener('mousemove',e=>{
+  if(!gameOn||paused||!e.buttons)return;
+  const r=$('game').getBoundingClientRect();
+  clickTarget={x:e.clientX-r.left,y:e.clientY-r.top}});
+$('game').addEventListener('mouseup',()=>{clickTarget=null});
+
+// Touch to move
+$('game').addEventListener('touchstart',e=>{
+  if(!gameOn||paused)return;
+  const t=e.touches[0];const r=$('game').getBoundingClientRect();
+  const x=t.clientX-r.left,y=t.clientY-r.top;
+  if(x<185&&y>GH-185)return; // D-pad area
+  clickTarget={x,y};e.preventDefault()},{passive:false});
+$('game').addEventListener('touchmove',e=>{
+  if(!gameOn||paused)return;
+  const t=e.touches[0];const r=$('game').getBoundingClientRect();
+  clickTarget={x:t.clientX-r.left,y:t.clientY-r.top};e.preventDefault()},{passive:false});
+$('game').addEventListener('touchend',e=>{clickTarget=null});
+
+// ═══ INPUT: D-PAD ═══
+function setupDpad(){
+  const map={dU:'u',dD:'d',dL:'l',dR:'r'};
+  Object.entries(map).forEach(([id,dir])=>{
+    const el=$(id);
+    const on=()=>{dpadState[dir]=1;el.classList.add('act')};
+    const off=()=>{dpadState[dir]=0;el.classList.remove('act')};
+    el.onmousedown=e=>{e.preventDefault();e.stopPropagation();on()};
+    el.onmouseup=e=>{e.preventDefault();off()};
+    el.onmouseleave=()=>off();
+    el.ontouchstart=e=>{e.preventDefault();e.stopPropagation();on()};
+    el.ontouchend=e=>{e.preventDefault();off()};
+    el.ontouchcancel=()=>off();
+  });
+}
+setupDpad();
+
+// ═══ DAY/NIGHT ═══
+$('dnbtn').onclick=()=>{document.body.classList.toggle('night');const n=document.body.classList.contains('night');$('dnbtn').textContent=n?'🌙':'☀️';$('dnbtn').style.borderColor=n?'#55aaff':'#ff8800'};
+
+// ═══ MUSIC ═══
+let musOn=0,musInit=0,mL,bL;
+function setupMus(){if(musInit)return;musInit=1;
+const s=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'triangle'},envelope:{attack:.05,decay:.2,sustain:.4,release:.6},volume:-10}).toDestination();
+const b=new Tone.Synth({oscillator:{type:'sine'},envelope:{attack:.01,decay:.2,sustain:.5,release:.4},volume:-14}).toDestination();
+const mm=[['E5','8n'],['G5','8n'],['A5','4n'],['G5','8n'],['E5','8n'],['D5','4n'],['E5','4n'],['C5','4n.'],['0','8n'],['C5','8n'],['D5','8n'],['E5','4n'],['G5','8n'],['E5','8n'],['D5','4n'],['C5','4n'],['C5','4n.'],['0','8n']];
+mL=new Tone.Part((t,v)=>{if(v.n!=='0')s.triggerAttackRelease(v.n,v.d,t)},[]);
+let tm=0;mm.forEach(([n,d])=>{mL.add({time:tm,n,d});tm+=Tone.Time(d).toSeconds()});mL.loop=true;mL.loopEnd=tm;
+const bs=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sawtooth'},envelope:{attack:.02,decay:.1,sustain:.3,release:.2},volume:-12}).toDestination();
+const dr=new Tone.MembraneSynth({volume:-12}).toDestination();
+const bm=[['E4','8n'],['E4','8n'],['G4','8n'],['A4','8n'],['B4','4n'],['A4','8n'],['G4','8n'],['E4','4n'],['D4','4n'],['E4','4n.'],['0','8n']];
+const dd=[['C2','4n'],['0','4n'],['C2','4n'],['0','4n'],['C2','8n'],['C2','8n'],['C2','4n']];
+bL=new Tone.Part((t,v)=>{if(v.t==='m'&&v.n!=='0')bs.triggerAttackRelease(v.n,v.d,t);if(v.t==='d'&&v.n!=='0')dr.triggerAttackRelease(v.n,v.d,t)},[]);
+tm=0;bm.forEach(([n,d])=>{bL.add({time:tm,t:'m',n,d});tm+=Tone.Time(d).toSeconds()});
+let td=0;dd.forEach(([n,d])=>{bL.add({time:td,t:'d',n,d});td+=Tone.Time(d).toSeconds()});
+bL.loop=true;bL.loopEnd=tm;Tone.Transport.bpm.value=130}
+$('mbtn').onclick=()=>{if(!musOn){Tone.start().then(()=>{setupMus();musOn=1;$('mbtn').textContent='🔊';$('mbtn').classList.remove('off');Tone.Transport.start();mL.start(0)})}else{musOn=0;$('mbtn').textContent='🔇';$('mbtn').classList.add('off');mL.stop();bL.stop();Tone.Transport.stop()}};
+</script>
+</body>
+</html>
